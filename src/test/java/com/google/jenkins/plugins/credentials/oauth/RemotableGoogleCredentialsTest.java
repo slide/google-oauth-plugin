@@ -16,8 +16,9 @@
 package com.google.jenkins.plugins.credentials.oauth;
 
 import static org.hamcrest.Matchers.closeTo;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import com.cloudbees.plugins.credentials.CredentialsNameProvider;
@@ -25,8 +26,8 @@ import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.google.api.client.auth.oauth2.Credential;
 import com.google.api.client.googleapis.auth.oauth2.GoogleCredential;
 import java.security.GeneralSecurityException;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -42,7 +43,7 @@ public class RemotableGoogleCredentialsTest {
 
     private GoogleRobotCredentialsModule module;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
         this.module = new GoogleRobotCredentialsModule();
@@ -67,15 +68,19 @@ public class RemotableGoogleCredentialsTest {
         assertEquals(CredentialsScope.GLOBAL, credentials.getScope());
     }
 
-    @Test(expected = GeneralSecurityException.class)
+    @Test
     public void testNullExpirationBadRefresh() throws Exception {
-        new RemotableGoogleCredentials(mockCredentials, testConsumer, module);
+        assertThrows(
+                GeneralSecurityException.class,
+                () -> new RemotableGoogleCredentials(mockCredentials, testConsumer, module));
     }
 
-    @Test(expected = GeneralSecurityException.class)
+    @Test
     public void testImminentExpirationBadRefresh() throws Exception {
         fakeCredential.setExpiresInSeconds(IMMINENT_EXPIRATION_SECONDS);
-        new RemotableGoogleCredentials(mockCredentials, testConsumer, module);
+        assertThrows(
+                GeneralSecurityException.class,
+                () -> new RemotableGoogleCredentials(mockCredentials, testConsumer, module));
     }
 
     @Test
@@ -99,14 +104,14 @@ public class RemotableGoogleCredentialsTest {
         assertEquals("RemotableGoogleCredentials", CredentialsNameProvider.name(credentials));
     }
 
-    @Test(expected = UnsupportedOperationException.class)
+    @Test
     public void testUnsupportedDescriptor() throws Exception {
         fakeCredential.setAccessToken(ACCESS_TOKEN);
         fakeCredential.setExpiresInSeconds(EXPIRATION_SECONDS);
 
         GoogleRobotCredentials credentials = new RemotableGoogleCredentials(mockCredentials, testConsumer, module);
 
-        credentials.getDescriptor();
+        assertThrows(UnsupportedOperationException.class, credentials::getDescriptor);
     }
 
     private static final long ERROR = 1; // 1 second error

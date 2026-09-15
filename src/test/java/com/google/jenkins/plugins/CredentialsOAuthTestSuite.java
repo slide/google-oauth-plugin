@@ -23,13 +23,12 @@ import com.google.jenkins.plugins.credentials.oauth.GoogleRobotPrivateKeyCredent
 import com.google.jenkins.plugins.credentials.oauth.JsonServiceAccountConfigTest;
 import com.google.jenkins.plugins.credentials.oauth.P12ServiceAccountConfigTest;
 import com.google.jenkins.plugins.credentials.oauth.RemotableGoogleCredentialsTest;
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
+import org.junit.platform.suite.api.SelectClasses;
+import org.junit.platform.suite.api.Suite;
 
 /** Defines the full test suite involving OAuth credentials. */
-@RunWith(Suite.class)
-@Suite.SuiteClasses(
-        value = {
+@Suite
+@SelectClasses({
             ConfigurationAsCodeTest.class,
             GoogleOAuth2ScopeSpecificationTest.class,
             GoogleRobotCredentialsTest.class,

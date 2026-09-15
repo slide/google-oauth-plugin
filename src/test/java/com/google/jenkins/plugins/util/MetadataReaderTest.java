@@ -19,9 +19,10 @@ import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_NOT_FOUND;
 import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_OK;
 import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_UNAUTHORIZED;
 import static com.google.common.collect.Iterables.getOnlyElement;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -30,8 +31,8 @@ import com.google.api.client.testing.http.MockHttpTransport;
 import com.google.api.client.testing.http.MockLowLevelHttpRequest;
 import com.google.api.client.testing.http.MockLowLevelHttpResponse;
 import java.io.IOException;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for {@link MetadataReader}. */
@@ -53,7 +54,7 @@ public class MetadataReaderTest {
 
     private MetadataReader underTest;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
         transport = spy(new MockHttpTransport());
@@ -94,34 +95,34 @@ public class MetadataReaderTest {
         verifyRequest(MY_KEY);
     }
 
-    @Test(expected = NotFoundException.class)
+    @Test
     public void testReadMissingMetadata() throws Exception {
         stubRequest(METADATA_ENDPOINT + MY_KEY, STATUS_CODE_NOT_FOUND, MY_VALUE);
 
         try {
-            underTest.readMetadata(MY_KEY);
+            assertThrows(NotFoundException.class, () -> underTest.readMetadata(MY_KEY));
         } finally {
             verifyRequest(MY_KEY);
         }
     }
 
-    @Test(expected = ForbiddenException.class)
+    @Test
     public void testReadUnauthorizedMetadata() throws Exception {
         stubRequest(METADATA_ENDPOINT + MY_KEY, STATUS_CODE_UNAUTHORIZED, MY_VALUE);
 
         try {
-            underTest.readMetadata(MY_KEY);
+            assertThrows(ForbiddenException.class, () -> underTest.readMetadata(MY_KEY));
         } finally {
             verifyRequest(MY_KEY);
         }
     }
 
-    @Test(expected = IOException.class)
+    @Test
     public void testReadUnrecognizedMetadataException() throws Exception {
         stubRequest(METADATA_ENDPOINT + MY_KEY, 409, MY_VALUE);
 
         try {
-            underTest.readMetadata(MY_KEY);
+            assertThrows(IOException.class, () -> underTest.readMetadata(MY_KEY));
         } finally {
             verifyRequest(MY_KEY);
         }

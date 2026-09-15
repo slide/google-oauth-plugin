@@ -16,13 +16,13 @@
 package com.google.jenkins.plugins.credentials.oauth;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.cloudbees.plugins.credentials.CredentialsNameProvider;
 import com.cloudbees.plugins.credentials.CredentialsScope;
@@ -37,20 +37,18 @@ import hudson.util.ListBoxModel;
 import hudson.util.Secret;
 import java.security.GeneralSecurityException;
 import java.util.Collection;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.jvnet.hudson.test.WithoutJenkins;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import org.jvnet.hudson.test.recipes.LocalData;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for {@link GoogleRobotCredentials}. */
+@WithJenkins
 public class GoogleRobotCredentialsTest {
 
-    // Allow for testing using JUnit4, instead of JUnit3.
-    @Rule
-    public JenkinsRule jenkins = new JenkinsRule();
+    private JenkinsRule jenkins;
 
     /** */
     public static class TestRequirement extends TestGoogleOAuth2DomainRequirement {
@@ -109,15 +107,15 @@ public class GoogleRobotCredentialsTest {
 
     private GoogleCredential fakeCredential;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    public void setUp(JenkinsRule jenkins) throws Exception {
+        this.jenkins = jenkins;
         MockitoAnnotations.initMocks(this);
 
         fakeCredential = new GoogleCredential();
     }
 
     @Test
-    @WithoutJenkins
     public void testGettersNullId() throws Exception {
         FakeGoogleCredentials credentials = new FakeGoogleCredentials(PROJECT_ID, fakeCredential);
 
@@ -137,7 +135,6 @@ public class GoogleRobotCredentialsTest {
     }
 
     @Test
-    @WithoutJenkins
     public void testGetAccessToken() throws Exception {
         FakeGoogleCredentials credentials = new FakeGoogleCredentials(PROJECT_ID, fakeCredential);
 
@@ -147,7 +144,6 @@ public class GoogleRobotCredentialsTest {
     }
 
     @Test
-    @WithoutJenkins
     public void testGetAccessTokenNoCredential() throws Exception {
         FakeGoogleCredentials credentials = new FakeGoogleCredentials(PROJECT_ID, null /* credential */);
 
@@ -155,7 +151,6 @@ public class GoogleRobotCredentialsTest {
     }
 
     @Test
-    @WithoutJenkins
     public void testForRemote() throws Exception {
         FakeGoogleCredentials credentials = new FakeGoogleCredentials(PROJECT_ID, fakeCredential);
 

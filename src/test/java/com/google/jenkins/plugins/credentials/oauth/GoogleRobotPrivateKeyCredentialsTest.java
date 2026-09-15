@@ -15,11 +15,11 @@
  */
 package com.google.jenkins.plugins.credentials.oauth;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -43,15 +43,16 @@ import java.security.KeyPair;
 import jenkins.model.Jenkins;
 import org.apache.commons.fileupload.FileItem;
 import org.apache.commons.io.FileUtils;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for {@link GoogleRobotPrivateKeyCredentials}. */
+@WithJenkins
 public class GoogleRobotPrivateKeyCredentialsTest {
     private static final String SERVICE_ACCOUNT_EMAIL_ADDRESS = "service@account.com";
     private static final String ACCESS_TOKEN = "ThE.ToKeN";
@@ -64,8 +65,7 @@ public class GoogleRobotPrivateKeyCredentialsTest {
     private static String p12KeyPath;
     private static String legacyJsonKeyPath;
 
-    @Rule
-    public JenkinsRule jenkins = new JenkinsRule();
+    private JenkinsRule jenkins;
 
     private MockHttpTransport transport;
     private MockLowLevelHttpRequest request;
@@ -75,7 +75,7 @@ public class GoogleRobotPrivateKeyCredentialsTest {
 
     private GoogleRobotCredentialsModule module;
 
-    @BeforeClass
+    @BeforeAll
     public static void preparePrivateKey() throws Exception {
         keyPair = P12ServiceAccountConfigTestUtil.generateKeyPair();
         jsonKeyPath = JsonServiceAccountConfigTestUtil.createTempJsonKeyFile(
@@ -92,8 +92,9 @@ public class GoogleRobotPrivateKeyCredentialsTest {
         field.set(credentials, value);
     }
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    public void setUp(JenkinsRule jenkins) throws Exception {
+        this.jenkins = jenkins;
         MockitoAnnotations.initMocks(this);
         transport = spy(new MockHttpTransport());
         request = spy(new MockLowLevelHttpRequest());

@@ -16,32 +16,30 @@
 package com.google.jenkins.plugins.credentials.oauth;
 
 import static org.hamcrest.Matchers.hasItems;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.cloudbees.plugins.credentials.domains.DomainSpecification.Result;
 import com.google.common.collect.ImmutableList;
 import java.util.Collection;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.jvnet.hudson.test.WithoutJenkins;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for {@link GoogleOAuth2ScopeSpecification}. */
+@WithJenkins
 public class GoogleOAuth2ScopeSpecificationTest {
-    // Allow for testing using JUnit4, instead of JUnit3.
-    @Rule
-    public JenkinsRule jenkins = new JenkinsRule();
+    private JenkinsRule jenkins;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    public void setUp(JenkinsRule jenkins) throws Exception {
+        this.jenkins = jenkins;
         MockitoAnnotations.initMocks(this);
     }
 
     @Test
-    @WithoutJenkins
     public void testBasics() throws Exception {
         GoogleOAuth2ScopeSpecification spec = new GoogleOAuth2ScopeSpecification(GOOD_SCOPES);
 

@@ -17,10 +17,10 @@ package com.google.jenkins;
 
 import com.google.jenkins.plugins.CredentialsOAuthTestSuite;
 import com.google.jenkins.plugins.UtilTestSuite;
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
+import org.junit.platform.suite.api.SelectClasses;
+import org.junit.platform.suite.api.Suite;
 
 /** Defines the full test suite for the Google Oauth Plugin. */
-@RunWith(Suite.class)
-@Suite.SuiteClasses(value = {CredentialsOAuthTestSuite.class, UtilTestSuite.class})
+@Suite
+@SelectClasses({CredentialsOAuthTestSuite.class, UtilTestSuite.class})
 public class GoogleOAuthPluginTestSuite {}

@@ -18,14 +18,15 @@ package com.google.jenkins.plugins.util;
 import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_FORBIDDEN;
 import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_NOT_FOUND;
 import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_SERVER_ERROR;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import com.google.api.client.googleapis.services.json.AbstractGoogleJsonClientRequest;
 import com.google.api.client.http.HttpResponseException;
 import java.net.SocketTimeoutException;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -46,7 +47,7 @@ public class ExecutorTest {
 
     private Executor underTest;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
 
@@ -77,36 +78,36 @@ public class ExecutorTest {
         underTest.execute(mockRequest);
     }
 
-    @Test(expected = NotFoundException.class)
+    @Test
     public void testNewExecutorWithNotFound() throws Exception {
         assertNotNull(underTest);
         when(mockRequest.execute()).thenThrow(notFoundJsonException);
 
-        underTest.execute(mockRequest);
+        assertThrows(NotFoundException.class, () -> underTest.execute(mockRequest));
     }
 
-    @Test(expected = ConflictException.class)
+    @Test
     public void testNewExecutorWithConflict() throws Exception {
         assertNotNull(underTest);
         when(mockRequest.execute()).thenThrow(conflictJsonException);
 
-        underTest.execute(mockRequest);
+        assertThrows(ConflictException.class, () -> underTest.execute(mockRequest));
     }
 
-    @Test(expected = ForbiddenException.class)
+    @Test
     public void testNewExecutorWithForbidden() throws Exception {
         assertNotNull(underTest);
         when(mockRequest.execute()).thenThrow(forbiddenJsonException);
 
-        underTest.execute(mockRequest);
+        assertThrows(ForbiddenException.class, () -> underTest.execute(mockRequest));
     }
 
-    @Test(expected = HttpResponseException.class)
+    @Test
     public void testNewExecutorWithAllErrors() throws Exception {
         assertNotNull(underTest);
         when(mockRequest.execute()).thenThrow(errorJsonException);
 
-        underTest.execute(mockRequest);
+        assertThrows(HttpResponseException.class, () -> underTest.execute(mockRequest));
     }
 
     @Test

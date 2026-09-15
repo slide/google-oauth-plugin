@@ -20,13 +20,12 @@ import com.google.jenkins.plugins.util.MetadataReaderTest;
 import com.google.jenkins.plugins.util.MockExecutorTest;
 import com.google.jenkins.plugins.util.NameValuePairTest;
 import com.google.jenkins.plugins.util.ResolveTest;
-import org.junit.runner.RunWith;
-import org.junit.runners.Suite;
+import org.junit.platform.suite.api.SelectClasses;
+import org.junit.platform.suite.api.Suite;
 
 /** Defines the full test suite for utility classes. */
-@RunWith(Suite.class)
-@Suite.SuiteClasses(
-        value = {
+@Suite
+@SelectClasses({
             ExecutorTest.class,
             MetadataReaderTest.class,
             MockExecutorTest.class,

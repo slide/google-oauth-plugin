@@ -15,8 +15,8 @@
  */
 package com.google.jenkins.plugins.credentials.oauth;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 import com.cloudbees.plugins.credentials.SecretBytes;
@@ -27,34 +27,35 @@ import java.io.FileInputStream;
 import java.security.PrivateKey;
 import org.apache.commons.fileupload.FileItem;
 import org.apache.commons.io.FileUtils;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for {@link JsonServiceAccountConfig}. */
+@WithJenkins
 public class JsonServiceAccountConfigTest {
     private static final String SERVICE_ACCOUNT_EMAIL_ADDRESS = "service@account.com";
     private static PrivateKey privateKey;
     private static String jsonKeyPath;
 
-    @Rule
-    public JenkinsRule jenkinsRule = new JenkinsRule();
+    private JenkinsRule jenkinsRule;
 
     @Mock
     private FileItem mockFileItem;
 
-    @BeforeClass
+    @BeforeAll
     public static void preparePrivateKey() throws Exception {
         privateKey = JsonServiceAccountConfigTestUtil.generatePrivateKey();
         jsonKeyPath = JsonServiceAccountConfigTestUtil.createTempJsonKeyFile(SERVICE_ACCOUNT_EMAIL_ADDRESS, privateKey);
     }
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    public void setUp(JenkinsRule jenkinsRule) {
+        this.jenkinsRule = jenkinsRule;
         MockitoAnnotations.initMocks(this);
     }
 

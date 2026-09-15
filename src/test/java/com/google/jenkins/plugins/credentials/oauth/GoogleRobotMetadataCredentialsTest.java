@@ -18,10 +18,11 @@ package com.google.jenkins.plugins.credentials.oauth;
 import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_NOT_FOUND;
 import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_OK;
 import static com.google.common.collect.Iterables.getOnlyElement;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -44,20 +45,18 @@ import hudson.util.FormValidation;
 import java.io.IOException;
 import java.util.List;
 import jenkins.model.Jenkins;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.jvnet.hudson.test.WithoutJenkins;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for {@link GoogleRobotMetadataCredentials}. */
+@WithJenkins
 public class GoogleRobotMetadataCredentialsTest {
 
-    // Allow for testing using JUnit4, instead of JUnit3.
-    @Rule
-    public JenkinsRule jenkins = new JenkinsRule();
+    private JenkinsRule jenkins;
 
     @Mock
     private GoogleCredential credential;
@@ -99,8 +98,9 @@ public class GoogleRobotMetadataCredentialsTest {
         }
     }
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    public void setUp(JenkinsRule jenkins) throws Exception {
+        this.jenkins = jenkins;
         MockitoAnnotations.initMocks(this);
 
         // Make sure that OUR @Extension creates the descriptor when
@@ -109,7 +109,6 @@ public class GoogleRobotMetadataCredentialsTest {
     }
 
     @Test
-    @WithoutJenkins
     public void accessTokenTest() throws Exception {
         final Module module = new Module();
 
@@ -132,7 +131,6 @@ public class GoogleRobotMetadataCredentialsTest {
     }
 
     @Test
-    @WithoutJenkins
     public void getUsernameTest() throws Exception {
         final Module module = new Module();
         GoogleRobotMetadataCredentials credentials =
@@ -146,8 +144,7 @@ public class GoogleRobotMetadataCredentialsTest {
         assertEquals(CredentialsScope.GLOBAL, credentials.getScope());
     }
 
-    @Test(expected = IllegalStateException.class)
-    @WithoutJenkins
+    @Test
     public void getUsernameWithNotFoundExceptionTest() throws Exception {
         final Module module = new Module();
         GoogleRobotMetadataCredentials credentials =
@@ -159,11 +156,10 @@ public class GoogleRobotMetadataCredentialsTest {
                 USERNAME);
 
         // Expected to throw
-        credentials.getUsername();
+        assertThrows(IllegalStateException.class, credentials::getUsername);
     }
 
-    @Test(expected = IllegalStateException.class)
-    @WithoutJenkins
+    @Test
     public void getUsernameWithUnknownIOExceptionTest() throws Exception {
         final Module module = new Module();
         GoogleRobotMetadataCredentials credentials =
@@ -173,7 +169,7 @@ public class GoogleRobotMetadataCredentialsTest {
                 "http://metadata/computeMetadata/v1/instance/" + "service-accounts/default/email", 409, USERNAME);
 
         // Expected to throw
-        credentials.getUsername();
+        assertThrows(IllegalStateException.class, credentials::getUsername);
     }
 
     @Test

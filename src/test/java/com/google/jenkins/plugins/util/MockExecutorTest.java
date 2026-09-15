@@ -15,29 +15,24 @@
  */
 package com.google.jenkins.plugins.util;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 import com.google.api.client.googleapis.services.json.AbstractGoogleJsonClient;
 import com.google.api.client.googleapis.services.json.AbstractGoogleJsonClientRequest;
 import com.google.common.base.Predicates;
 import java.io.IOException;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
-import org.junit.rules.Verifier;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for the {@link MockExecutor}. */
 public class MockExecutorTest {
-
-    @Rule
-    public ExpectedException thrown = ExpectedException.none();
 
     @Mock
     private AbstractGoogleJsonClientRequest<String> mockRequest;
@@ -57,26 +52,22 @@ public class MockExecutorTest {
 
     private MockExecutor executor = new MockExecutor();
 
-    @Rule
-    public Verifier verifySawAll = new Verifier() {
-        @Override
-        public void verify() {
-            assertTrue(executor.sawAll());
-        }
-    };
-
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
     }
 
+    @AfterEach
+    public void verifySawAll() {
+        assertTrue(executor.sawAll());
+    }
+
     @Test
     public void testEmpty() throws Exception {
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage(containsString("Unexpected request"));
-
         try {
-            executor.execute(mockRequest);
+            IllegalStateException exception =
+                    assertThrows(IllegalStateException.class, () -> executor.execute(mockRequest));
+            assertTrue(exception.getMessage().contains("Unexpected request"));
         } finally {
             assertTrue(executor.sawUnexpected());
         }
@@ -91,11 +82,10 @@ public class MockExecutorTest {
                 theOtherString,
                 Predicates.<AbstractGoogleJsonClientRequest<String>>alwaysFalse());
 
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage(containsString("User predicate"));
-
         try {
-            executor.execute(mockRequest);
+            IllegalStateException exception =
+                    assertThrows(IllegalStateException.class, () -> executor.execute(mockRequest));
+            assertTrue(exception.getMessage().contains("User predicate"));
         } finally {
             assertTrue(executor.sawUnexpected());
         }
@@ -113,11 +103,9 @@ public class MockExecutorTest {
     public void testOutOfOrder() throws Exception {
         executor.when(otherMockRequest.getClass(), theOtherString);
 
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage(containsString("out of order"));
-
-        executor.execute(mockRequest);
-        assertFalse(executor.sawUnexpected());
+        IllegalStateException exception =
+                assertThrows(IllegalStateException.class, () -> executor.execute(mockRequest));
+        assertTrue(exception.getMessage().contains("out of order"));
     }
 
     private static final class MyException extends IOException {
@@ -130,11 +118,9 @@ public class MockExecutorTest {
     public void testThrowWhen() throws Exception {
         executor.throwWhen(mockRequest.getClass(), new MyException(theString));
 
-        thrown.expect(MyException.class);
-        thrown.expectMessage(theString);
-
         try {
-            executor.execute(mockRequest);
+            MyException exception = assertThrows(MyException.class, () -> executor.execute(mockRequest));
+            assertTrue(exception.getMessage().contains(theString));
         } finally {
             assertFalse(executor.sawUnexpected());
         }

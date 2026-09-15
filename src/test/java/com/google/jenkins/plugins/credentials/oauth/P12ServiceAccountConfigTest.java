@@ -15,8 +15,8 @@
  */
 package com.google.jenkins.plugins.credentials.oauth;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 import com.cloudbees.plugins.credentials.SecretBytes;
@@ -26,35 +26,35 @@ import java.io.File;
 import java.security.KeyPair;
 import org.apache.commons.fileupload.FileItem;
 import org.apache.commons.io.FileUtils;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.jvnet.hudson.test.WithoutJenkins;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 /** Tests for {@link P12ServiceAccountConfig}. */
+@WithJenkins
 public class P12ServiceAccountConfigTest {
     private static final String SERVICE_ACCOUNT_EMAIL_ADDRESS = "service@account.com";
     private static KeyPair keyPair;
     private static String p12KeyPath;
 
-    @Rule
-    public JenkinsRule jenkinsRule = new JenkinsRule();
+    private JenkinsRule jenkinsRule;
 
     @Mock
     private FileItem mockFileItem;
 
-    @BeforeClass
+    @BeforeAll
     public static void preparePrivateKey() throws Exception {
         keyPair = P12ServiceAccountConfigTestUtil.generateKeyPair();
         p12KeyPath = P12ServiceAccountConfigTestUtil.createTempP12KeyFile(keyPair);
     }
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    public void setUp(JenkinsRule jenkinsRule) throws Exception {
+        this.jenkinsRule = jenkinsRule;
         MockitoAnnotations.initMocks(this);
     }
 
@@ -82,7 +82,6 @@ public class P12ServiceAccountConfigTest {
     }
 
     @Test
-    @WithoutJenkins
     public void testCreateWithNullP12KeyFile() {
         P12ServiceAccountConfig p12ServiceAccountConfig = new P12ServiceAccountConfig(SERVICE_ACCOUNT_EMAIL_ADDRESS);
 
@@ -91,7 +90,6 @@ public class P12ServiceAccountConfigTest {
     }
 
     @Test
-    @WithoutJenkins
     public void testCreateWithEmptyP12KeyFile() throws Exception {
         when(mockFileItem.getSize()).thenReturn(0L);
         P12ServiceAccountConfig p12ServiceAccountConfig = new P12ServiceAccountConfig(SERVICE_ACCOUNT_EMAIL_ADDRESS);
@@ -146,7 +144,6 @@ public class P12ServiceAccountConfigTest {
     }
 
     @Test
-    @WithoutJenkins
     public void testCreateWithInvalidPrevP12KeyFile() {
         P12ServiceAccountConfig p12ServiceAccountConfig = new P12ServiceAccountConfig(SERVICE_ACCOUNT_EMAIL_ADDRESS);
         p12ServiceAccountConfig.setFilename("invalidPrevP12KeyFile.p12");
